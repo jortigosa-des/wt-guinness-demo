@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La noche del sueño · Demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080f1c;color:#f1f6ff;font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:0 auto;padding:64px 32px 80px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+strong,.cap{font-size:15px;letter-spacing:2.4px;text-transform:uppercase;font-weight:600}
+.muted{color:#afc0d7}
+h1{font-size:46px;letter-spacing:-1.6px;margin:52px 0 10px;font-weight:500}
+p{margin:0 0 8px}
+.accent{color:#ec9ed2}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:38px 0 44px}
+a.card{display:block;background:#101c2e;border:1px solid #2c4056;border-radius:16px;padding:24px;color:inherit;text-decoration:none;transition:background .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{background:#14273b;border-color:#d984bd}
+a.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+a.card b{display:block;font-size:21px;font-weight:600;margin:0 0 6px}
+a.card span{display:block;font-size:16px;color:#afc0d7}
+.steps{background:#101c2e;border:1px solid #2c4056;border-radius:16px;padding:26px 28px;margin-bottom:28px}
+.steps h2{font-size:20px;margin:0 0 14px;font-weight:600}
+ol{margin:0;padding-left:22px}
+ol li{margin-bottom:8px}
+kbd{background:#1b2a3d;border:1px solid #52677e;border-bottom-width:2px;border-radius:6px;padding:1px 7px;font:inherit;font-size:15px}
+footer{border-top:1px solid #2b3b50;padding-top:22px;margin-top:20px;font-size:15px;color:#afc0d7}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="cap">La noche del sueño</span>
+    <span class="cap muted">Demo · datos simulados</span>
+  </header>
+
+  <h1>Marcador de sueño simultáneo</h1>
+  <p class="muted">Prototipo de la experiencia prevista para marzo de 2027, con ocho camas simuladas.</p>
+
+  <nav aria-label="Pantallas">
+    <a class="card" href="04-realizacion.html">
+      <b>Realización <span aria-hidden="true">→</span></b>
+      <span>Empieza aquí: prepara las escenas y lanza el pase automático.</span>
+    </a>
+    <a class="card" href="01-show.html">
+      <b>Pantalla del show</b>
+      <span>Lo que verá el público: marcador, curva y sala.</span>
+    </a>
+    <a class="card" href="02-control.html">
+      <b>Control</b>
+      <span>Las ocho camas con sus gráficas. Pincha una para el detalle.</span>
+    </a>
+    <a class="card" href="03-cama.html">
+      <b>Detalle de cama</b>
+      <span>Pulso, respiración, HRV e historial de la noche.</span>
+    </a>
+  </nav>
+
+  <section class="steps">
+    <h2>Recorrido recomendado</h2>
+    <ol>
+      <li>Abre <b>Realización</b> y pulsa <b>Pase automático</b>.</li>
+      <li>Entra en <b>Ver Show</b>: la gente se duerme, dos se despiertan y se recupera el objetivo.</li>
+      <li>En el show, pulsa <kbd>M</kbd> y elige <b>Marzo · Sectores rotativos</b> para ver la escala de 150 plazas.</li>
+      <li>Pulsa <kbd>C</kbd> para volver al panel de control y abre una cama.</li>
+    </ol>
+  </section>
+
+  <p class="muted">Los datos son simulados. «100 simultáneas» es el objetivo de diseño del equipo, no una certificación: aún no hay bases oficiales.</p>
+
+  <footer>
+    <span>Welltech · CIBIR</span>
+    <span>Atajos: <kbd>C</kbd> Control · <kbd>M</kbd> Realización · <kbd>S</kbd> Show</span>
+  </footer>
+</main>
+</body>
+</html>
