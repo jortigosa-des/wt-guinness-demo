@@ -1,6 +1,6 @@
 {
   "title": "La noche del sueño · 170 camas",
-  "brief": "Simulación local de 20:00 a 09:00 · Objetivo: 120 personas dormidas a la vez. C: Control · M: Realización · S: Show. Cada vista inicia su propio pase.",
+  "brief": "Simulación local de 20:00 a 09:00 · Objetivo: 120 personas durmiendo a la vez. C: Control · M: Realización · S: Show. Cada vista inicia su propio pase.",
   "feature": "odd/tasks/demo-170.md",
   "artboards": [
     {

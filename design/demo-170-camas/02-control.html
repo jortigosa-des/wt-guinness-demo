@@ -140,14 +140,14 @@ button:disabled{opacity:.5;cursor:default;background:none}
 @media(min-width:851px){.grid .card{height:258px}.heading:has(+.trend){height:108px}}
 @media(max-width:850px){body:not(.tv) .line,body:not(.tv) .row{flex-wrap:wrap}.card .metric{font-size:30px}.card small{font-size:16px}.brands{gap:8px}.brands img:first-child{max-width:49%}.brands img:last-child{max-width:46%}}
 </style></head>
-<body><main></main><script>const start=2
+<body><main><div id="view"></div></main><script>const start=2
 const app=document.querySelector('main')
 const total=170,goal=120,pageSize=8
 const zones=[0,60,120,total]
 const script=[0,10,8,23,39,55,72,68,84,101,114,126,133,129,142,146,138,141,132,120,112,91,69,46,29,12,4]
 const end=script.length-1
 const clock=t=>pad((20+Math.floor(t/2))%24)+':'+(t%2?'30':'00')
-const labels=['Dormida','Despierta','Fuera','Señal débil','Sin datos'],tones=['sleep','awake','muted','bad','bad']
+const labels=['Durmiendo','Despierta','Fuera','Señal débil','Sin datos'],tones=['sleep','awake','muted','bad','bad']
 const pad=n=>String(n).padStart(2,'0')
 let page=start, selected=5, states=Array(total).fill(1), recent=states.map(()=>[])
 let auto=true, tick=0, step=0, max=0, trend=[0], sectorIndex=0, offset=0, query=''
@@ -195,20 +195,21 @@ function historyChart(wide=false){
  })
  const heading=wide?'<div class="row"><h2>Simultaneidad</h2><span class="muted">Objetivo · '+goal+'</span></div>':'<div><h2>Simultaneidad</h2><small>Máximo simultáneo · '+max+'</small></div>'
  if(wide)for(const i of [0,8,16,end])art+='<text x="'+x(i)+'" y="361" text-anchor="'+(i===0?'start':i===end?'end':'middle')+'">'+clock(i)+'</text>'
- return '<section class="trend">'+heading+'<svg viewBox="0 0 '+(wide?'838 378':'1380 134')+'" role="img" aria-label="Dormidas cada media hora desde las 20:00: '+data.map(v=>v??'sin señal').join(', ')+'" font-size="'+(wide?23:18)+'" fill="#b9c9dc">'+art+'</svg></section>'
+ return '<section class="trend">'+heading+'<svg viewBox="0 0 '+(wide?'838 378':'1380 134')+'" role="img" aria-label="Durmiendo cada media hora desde las 20:00: '+data.map(v=>v??'sin señal').join(', ')+'" font-size="'+(wide?23:18)+'" fill="#b9c9dc">'+art+'</svg></section>'
 }
+const achieved=()=>max>=goal
 function show(){
  const n=sleeping(),missing=goal-n
- const msg=lost()?'Sin señal · sin estimación':missing>0?'<b class="accent">'+(missing===1?'Falta 1':'Faltan '+missing)+'</b> para el objetivo de '+goal:'Objetivo de '+goal+' alcanzado'
+ const msg=lost()?'Sin señal · sin estimación':!achieved()?'<b class="accent">'+(missing===1?'Falta 1':'Faltan '+missing)+'</b> para el objetivo de '+goal:'Objetivo de '+goal+' alcanzado'
  const track=Array.from({length:goal},(_,i)=>'<i class="'+(i<n?'lit':'')+'"></i>').join('')
- const summary='<section class="hero"><div class="orbit">'+orbit()+(lost()?'—':n)+'</div><div><p>'+(n===1?'persona dormida':'personas dormidas')+' de '+total+' (estimación)</p><h1>'+msg+'</h1><div class="track">'+track+'</div><span class="muted">Máximo simultáneo　<b>'+max+'</b>　　 Monitorizadas ahora　<b>'+valid()+'</b></span></div></section>'
+ const summary='<section class="hero"><div class="orbit">'+orbit()+(lost()?'—':n)+'</div><div><p>'+(n===1?'persona durmiendo':'personas durmiendo')+' de '+total+' (estimación)</p><h1>'+msg+'</h1><div class="track">'+track+'</div><span class="muted">Máximo simultáneo　<b>'+max+'</b>　　 Monitorizadas ahora　<b>'+valid()+'</b></span></div></section>'
  return summary+'<div class="split">'+historyChart(true)+'<section class="room"><div class="rotating" id="sector">'+sectorPanel()+'</div></section></div>'
 }
 function sectorPanel(enter=false){
  const from=zones[sectorIndex],to=zones[sectorIndex+1],beds=states.slice(from,to)
  const cells=beds.map((s,i)=>'<i class="'+['lit','','out','unknown','unknown'][s]+'" title="Cama '+pad(from+i+1)+' · '+labels[s]+'"></i>').join('')
  const count=beds.every(s=>s===4)?'—':beds.filter(s=>s===0).length
- return '<section class="'+(enter?'enter':'')+'"><div class="row"><h2>Sector '+['A','B','C'][sectorIndex]+'</h2><span>Camas '+pad(from+1)+'–'+to+'</span><span>'+count+' dormidas</span></div><div class="zone">'+cells+'</div></section><div class="key"><span><i class="lit"></i>Dormida</span><span><i></i>Despierta</span><span><i class="out"></i>Fuera de cama</span><span><i class="unknown"></i>Sin estimación</span></div><div class="row muted" style="margin-top:24px"><small>'+beds.length+' de '+total+' camas</small><small>Rotación · 12 s</small></div>'
+ return '<section class="'+(enter?'enter':'')+'"><div class="row"><h2>Sector '+['A','B','C'][sectorIndex]+'</h2><span>Camas '+pad(from+1)+'–'+to+'</span><span>'+count+' durmiendo</span></div><div class="zone">'+cells+'</div></section><div class="key"><span><i class="lit"></i>Durmiendo</span><span><i></i>Despierta</span><span><i class="out"></i>Fuera de cama</span><span><i class="unknown"></i>Sin estimación</span></div><div class="row muted" style="margin-top:24px"><small>'+beds.length+' de '+total+' camas</small><small>Rotación · 12 s</small></div>'
 }
 const samples=[
  [7,6,4,5,3,4,2,1,0,-2,-1,0,1,2,1,0,-1,1,0,-1,-2,0,2,1],
@@ -257,7 +258,7 @@ function control(){
   return '<button class="card" data-act="bed'+i+'"><div class="row"><strong>Cama '+pad(i+1)+'</strong>'+status(s)+'</div>'+wave(i,0)+'<div class="row">'+metric(i,0)+metric(i,1)+'</div><div class="bottom row"><small>'+(s>1?quality(i):'Señal buena')+'</small><small>'+sleepMinutes(i)+' min de sueño　↗</small></div></button>'
  }).join('')
  const pages=query?(match?'1 resultado':'Sin resultados · Introduce un número del 1 al '+total):'<button data-act="prev" '+(offset===0?'disabled':'')+'>‹ Anterior</button>Página '+(1+offset/pageSize)+' de '+Math.ceil(total/pageSize)+'<button data-act="next" '+(offset+pageSize>=total?'disabled':'')+'>Siguiente ›</button>'
- return '<div class="heading row"><div class="line"><span class="number">'+(lost()?'—':sleeping())+'</span><div><h2>'+(lost()?'Sin señal':'Dormidas ahora (estimación)')+'</h2><p class="muted">Objetivo de '+goal+' · '+valid()+' monitorizadas de '+total+'</p></div></div><span class="muted">Selecciona una cama para ver sus gráficas</span></div>'+historyChart()+'<div class="toolbar"><div class="pager"><label for="search">N.º de cama</label><input id="search" type="search" inputmode="numeric" placeholder="1–170" autocomplete="off">'+btn('Limpiar','clear')+'</div><div class="pager" role="status" id="pages">'+pages+'</div></div><section class="grid">'+cards+'</section>'
+ return '<div class="heading row"><div class="line"><span class="number">'+(lost()?'—':sleeping())+'</span><div><h2>'+(lost()?'Sin señal':'Durmiendo ahora (estimación)')+'</h2><p class="muted">Objetivo de '+goal+' · '+valid()+' monitorizadas de '+total+'</p></div></div><span class="muted">Selecciona una cama para ver sus gráficas</span></div>'+historyChart()+'<div class="toolbar"><div class="pager"><label for="search">N.º de cama</label><input id="search" type="search" inputmode="numeric" placeholder="1–170" autocomplete="off">'+btn('Limpiar','clear')+'</div><div class="pager" role="status" id="pages">'+pages+'</div></div><section class="grid">'+cards+'</section>'
 }
 function summary(i){
  const spans=[]
@@ -281,18 +282,21 @@ function detail(){
  const i=selected,s=states[i]
  return '<div class="heading row"><div class="line">'+btn('‹ Sala','view2')+'<h1>Cama '+pad(i+1)+'</h1>'+status(s)+'</div><div class="line">'+btn('‹ Anterior','bed'+(i+total-1)%total)+btn('Siguiente ›','bed'+(i+1)%total)+'</div></div><div class="detail"><div class="stack">'+['Ritmo cardíaco','Respiración','Variabilidad (HRV)'].map((l,k)=>'<section class="trace panel"><div><h3>'+l+'</h3>'+metric(i,k)+'</div><div>'+wave(i,k)+'<div class="row"><small>−10 s</small><small>'+(s>1?'Sin lectura':'Ahora')+'</small></div></div></section>').join('')+'</div><aside class="panel"><div class="row"><h2>Resumen</h2>'+icon(s).replace('<svg','<svg width="32"')+'</div>'+[['Calidad de señal',quality(i)],['Movimiento',s>1?'—':s?'Moderado':'Bajo'],['Sueño desde las 20:00',sleepMinutes(i)+' min']].map(([l,v])=>'<div class="row info"><span class="muted">'+l+'</span><b>'+v+'</b></div>').join('')+summary(i)+'<div style="margin-top:24px"></div><small>Señales sintéticas para la demostración. No son mediciones clínicas.</small></aside></div>'
 }
-const scenes=[['Todas despiertas',0],['En plena noche',95],['A un paso',goal-1],['Objetivo alcanzado',goal],['Todas dormidas',total],['Sin señal',null]]
+const scenes=[['Todas despiertas',0],['En plena noche',95],['A un paso',goal-1],['Objetivo alcanzado',goal],['Todas durmiendo',total],['Sin señal',null]]
 function director(){
  const choices=scenes.map(([name,count],i)=>btn('<span class="accent">0'+(i+1)+'</span>'+name+'<small>'+(count===null?'Sin datos':count+' de '+total)+'</small>','scene'+i)).join('')
  const options=states.map((_,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>Cama '+pad(i+1)+'</option>').join('')
  const actions=['Dormir','Despertar','Salir de cama','Señal débil','Perder datos'].map((l,i)=>btn(l,'state'+i,states[selected]===i?'on':'')).join('')
- return '<div class="row heading"><div><h1>Realización</h1><p class="muted">20:00 – 09:00 · Cada 4 segundos avanzan 30 minutos.</p></div><div class="line">'+btn(auto?'Pausar pase':step===end?'Repetir pase':'Reanudar pase','auto','primary')+btn('Reiniciar','reset')+'</div></div><div class="operator"><section class="panel"><h2>Escenas del ensayo</h2><div class="scenes">'+choices+'</div><small>Los cambios manuales pausan el pase. Al reanudar, el siguiente paso recupera la secuencia automática.</small></section><section class="panel"><h2>Dirigir una cama</h2><div class="line"><select aria-label="Elegir cama" id="pick">'+options+'</select><div id="condition">'+status(states[selected])+'</div></div><div class="actions">'+actions+'</div><div class="preview"><div class="row"><div><small>Show · Objetivo '+goal+' de '+total+'</small><div><b class="accent">'+(lost()?'—':sleeping())+'</b> dormidas</div></div>'+btn('Ver Show →','view1','primary')+'</div><p class="muted">Máximo simultáneo · '+max+'</p></div></section></div>'
+ return '<div class="row heading"><div><h1>Realización</h1><p class="muted">20:00 – 09:00 · Cada 4 segundos avanzan 30 minutos.</p></div><div class="line">'+btn(auto?'Pausar pase':step===end?'Repetir pase':'Reanudar pase','auto','primary')+btn('Reiniciar','reset')+'</div></div><div class="operator"><section class="panel"><h2>Escenas del ensayo</h2><div class="scenes">'+choices+'</div><small>Los cambios manuales pausan el pase. Al reanudar, el siguiente paso recupera la secuencia automática.</small></section><section class="panel"><h2>Dirigir una cama</h2><div class="line"><select aria-label="Elegir cama" id="pick">'+options+'</select><div id="condition">'+status(states[selected])+'</div></div><div class="actions">'+actions+'</div><div class="preview"><div class="row"><div><small>Show · Objetivo '+goal+' de '+total+'</small><div><b class="accent">'+(lost()?'—':sleeping())+'</b> durmiendo</div></div>'+btn('Ver Show →','view1','primary')+'</div><p class="muted">Máximo simultáneo · '+max+'</p></div></section></div>'
 }
+const view=app.querySelector('#view')
+app.insertAdjacentHTML('afterbegin',celebration())
+const confetti=app.querySelector('.confetti')
 function draw(refresh=false){
  const focus=document.activeElement?.dataset.act
  document.body.className=page===1?'tv':''
- const won=page===1&&sleeping()>=goal
- const html=(won?celebration():'')+frame([null,show,control,detail,director][page]())
+ confetti.style.visibility=page===1&&auto&&achieved()?'visible':'hidden'
+ const html=frame([null,show,control,detail,director][page]())
  // Keep the search field and native bed selector mounted during automatic steps.
  if(refresh&&(page===2||page===4)){
   const template=document.createElement('template')
@@ -300,7 +304,7 @@ function draw(refresh=false){
   const parts=page===2?['.heading','.trend','#pages','.grid']:['.heading','#condition','.actions','.preview']
   for(const css of ['header .cap',...parts])app.querySelector(css).replaceWith(template.content.querySelector(css))
  }else{
-  app.innerHTML=html
+  view.innerHTML=html
   if(page===2&&query)app.querySelector('#search').value=query
  }
  if(refresh&&focus)app.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true})
