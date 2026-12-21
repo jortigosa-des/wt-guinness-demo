@@ -1,0 +1,34 @@
+{
+  "title": "La noche del sueño · Ensayo con 8 camas",
+  "brief": "Prototipo sin conexión. C: Control · M: Realización · S: Show. Abre una cama para ver sus gráficas. En Realización, elige una escena y pulsa «Ver Show». Cada vista es independiente.",
+  "artboards": [
+    {
+      "file": "01-show.html",
+      "title": "Show · Ocho camas",
+      "tradeoff": "Marcador fijo, curva a la izquierda y ocho camas a la derecha. Pulsa M para elegir entre sectores rotativos o las 150 plazas juntas.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "02-control.html",
+      "title": "Control · Sala completa",
+      "tradeoff": "Ocho camas sin paginación. Selecciona una para ver sus gráficas.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "03-cama.html",
+      "title": "Cama 06 · Señales",
+      "tradeoff": "Gráficas de una sola cama. Cambia de cama sin perder el contexto.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "04-realizacion.html",
+      "title": "Realización · Ensayo",
+      "tradeoff": "Controla el marcador, simula incidencias o elige cómo mostrar las 150 plazas de marzo.",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}
