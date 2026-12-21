@@ -207,9 +207,9 @@ function show(){
 }
 function sectorPanel(enter=false){
  const from=zones[sectorIndex],to=zones[sectorIndex+1],beds=states.slice(from,to)
- const cells=beds.map((s,i)=>'<i class="'+['lit','','out','unknown','unknown'][s]+'" title="Cama '+pad(from+i+1)+' · '+labels[s]+'"></i>').join('')
+ const cells=beds.map(s=>'<i class="'+['lit','','out','unknown','unknown'][s]+'"></i>').join('')
  const count=beds.every(s=>s===4)?'—':beds.filter(s=>s===0).length
- return '<section class="'+(enter?'enter':'')+'"><div class="row"><h2>Sector '+['A','B','C'][sectorIndex]+'</h2><span>Camas '+pad(from+1)+'–'+to+'</span><span>'+count+' durmiendo</span></div><div class="zone">'+cells+'</div></section><div class="key"><span><i class="lit"></i>Durmiendo</span><span><i></i>Despierta</span><span><i class="out"></i>Fuera de cama</span><span><i class="unknown"></i>Sin estimación</span></div><div class="row muted" style="margin-top:24px"><small>'+beds.length+' de '+total+' camas</small><small>Rotación · 12 s</small></div>'
+ return '<section class="'+(enter?'enter':'')+'"><div class="row"><h2>Sector '+['A','B','C'][sectorIndex]+'</h2><span>'+count+' durmiendo</span></div><div class="zone">'+cells+'</div></section><div class="key"><span><i class="lit"></i>Sueño estimado</span><span><i></i>Despierta</span><span><i class="out"></i>Fuera de cama</span><span><i class="unknown"></i>Sin estimación</span></div><div class="row muted" style="margin-top:24px"><small>'+beds.length+' de '+total+' camas</small><small>← / → · Rotación cada 12 s</small></div>'
 }
 const samples=[
  [7,6,4,5,3,4,2,1,0,-2,-1,0,1,2,1,0,-1,1,0,-1,-2,0,2,1],
@@ -323,8 +323,21 @@ function update(next){
  if(count!==null)max=Math.max(count,max)
 }
 // Coprime stride distributes sleepers across sectors without reshuffling bed IDs.
-function scene(count){
- update(states.map((_,i)=>count===null?4:(i*73)%total<count?0:1))
+// [Bed number, first sample out, first sample back]. Two stay out until dawn.
+const absences=[
+ [24,1,2],[87,2,3],[150,3,5],[52,4,5],[108,4,6],[129,5,6],
+ [10,6,7],[73,7,8],[164,7,9],[38,8,9],[94,9,10],[136,10,11],
+ [59,10,12],[115,11,12],[157,12,13],[17,13,14],[80,14,16],
+ [122,15,16],[45,16,17],[101,17,18],[143,18,20],[31,19,20],
+ [66,20,end+1],[150,21,22],[52,22,23],[108,22,24],[129,23,end+1],
+ [24,24,25],[87,25,26]
+]
+function scene(count,automatic=false){
+ const next=states.map((_,i)=>count===null?4:(i*73)%total<count?0:1)
+ if(automatic)for(const [bed,from,to] of absences){
+  if(step>=from&&step<to&&next[bed-1]===1)next[bed-1]=2
+ }
+ update(next)
 }
 function restart(){
  step=max=sectorIndex=tick=0
@@ -369,27 +382,31 @@ app.onchange=e=>{
  selected=Number(e.target.value)
  draw(true)
 }
+function rotateSector(direction){
+ const count=zones.length-1
+ sectorIndex=(sectorIndex+direction+count)%count
+ nextSector=Date.now()+12000
+ document.getElementById('sector').innerHTML=sectorPanel(true)
+}
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||['INPUT','SELECT'].includes(e.target.tagName))return
+ if(page===1&&!e.shiftKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+  return rotateSector(e.key==='ArrowLeft'?-1:1)
+ }
  const v={s:1,c:2,m:4,escape:page===3?2:4}[e.key.toLowerCase()]
  if(v)act('view'+v)
 })
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 setInterval(()=>{
  if(document.hidden)return
- const rotating=page===1&&Date.now()>=nextSector
- if(rotating){
-  sectorIndex=(sectorIndex+1)%(zones.length-1)
-  nextSector=Date.now()+12000
- }
  if(auto&&Date.now()>=nextScene){
   states.forEach((s,i)=>recent[i].push(s))
-  scene(script[++step])
+  scene(script[++step],true)
   if(step===end)auto=false
   nextScene=Date.now()+4000
   draw(true)
  }
- if(rotating)document.getElementById('sector').innerHTML=sectorPanel(true)
+ if(page===1&&Date.now()>=nextSector)rotateSector(1)
  if(reduced.matches||page===1||page===4)return
  tick++
  for(const p of app.querySelectorAll('[data-wave]'))p.innerHTML=graph(...p.dataset.wave.split(':').map(Number))

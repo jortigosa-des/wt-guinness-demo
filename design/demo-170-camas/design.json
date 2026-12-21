@@ -1,12 +1,12 @@
 {
   "title": "La noche del sueño · 170 camas",
-  "brief": "Simulación local de 20:00 a 09:00 · Objetivo: 120 personas durmiendo a la vez. C: Control · M: Realización · S: Show. Cada vista inicia su propio pase.",
+  "brief": "Simulación local de 20:00 a 09:00 · Objetivo: 120 personas durmiendo a la vez. C: Control · M: Realización · S: Show. Cada vista inicia su propio pase con las 170 camas ocupadas. Hay salidas breves y algunas personas no vuelven antes del amanecer.",
   "feature": "odd/tasks/demo-170.md",
   "artboards": [
     {
       "file": "01-show.html",
       "title": "Show · 170 camas",
-      "tradeoff": "Marcador global y curva de la noche. Los sectores de 60, 60 y 50 camas se alternan cada 12 segundos.",
+      "tradeoff": "Marcador global y curva de la noche. Los sectores de 60, 60 y 50 camas se alternan cada 12 segundos. En el Show, ← y → cambian de sector y reinician esos 12 segundos.",
       "width": 1920,
       "height": 1080
     },
